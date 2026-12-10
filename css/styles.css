@@ -850,16 +850,17 @@ html.js-motion [data-reveal="visible"] {
   border-color: rgba(255, 255, 255, 0.28);
 }
 
-.custom-select--dark.is-open .custom-select-trigger {
+.custom-select.custom-select--dark.is-open .custom-select-trigger {
   background-color: rgba(255, 255, 255, 0.14);
   border-color: #FFFFFF;
+  color: #FFFFFF;
 }
 
 .custom-select--dark .custom-select-chevron {
   color: rgba(255, 255, 255, 0.68);
 }
 
-.custom-select--dark.is-open .custom-select-chevron {
+.custom-select.custom-select--dark.is-open .custom-select-chevron {
   color: #FFFFFF;
 }
 
@@ -2012,6 +2013,21 @@ html.js-motion [data-reveal="visible"] {
   border-color: var(--ink);
 }
 
+.form-field input.is-invalid {
+  border-color: var(--accent);
+}
+
+.field-error {
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.field-error[hidden] {
+  display: none;
+}
+
 .slots-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -2651,6 +2667,7 @@ dialog.cart-drawer {
   height: 100dvh;
   max-height: 100dvh;
   width: min(440px, 100vw);
+  max-width: 100vw;
   border-radius: 0;
   border-top: 0;
   border-right: 0;
@@ -3087,11 +3104,41 @@ dialog.cart-drawer .dialog-body {
 
 @media (max-width: 768px) {
   :root {
-    --header-h: 96px;
+    --header-h: 84px;
   }
 
   section[id] {
-    scroll-margin-top: 112px;
+    scroll-margin-top: 92px;
+  }
+
+  .container {
+    padding-inline: 16px;
+  }
+
+  .section {
+    padding-block: 44px;
+  }
+
+  .section-head {
+    margin-bottom: 20px;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  label {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .search-field input,
+  .form-field input,
+  .form-field select,
+  #cart-checkout-form input,
+  #cart-checkout-form select,
+  .qty-stepper input {
+    font-size: 16px;
   }
 
   .site-header {
@@ -3100,9 +3147,8 @@ dialog.cart-drawer .dialog-body {
 
   .header-inner {
     flex-wrap: wrap;
-    row-gap: 0;
-    padding-top: 10px;
-    gap: 10px;
+    padding-top: 8px;
+    gap: 0 6px;
   }
 
   .site-logo {
@@ -3148,11 +3194,11 @@ dialog.cart-drawer .dialog-body {
   .site-nav {
     order: 3;
     width: 100%;
-    height: 40px;
+    height: 36px;
     gap: 0;
     justify-content: space-between;
     border-top: 1px solid rgba(255, 255, 255, 0.12);
-    margin-top: 8px;
+    margin-top: 6px;
   }
 
   .site-header.is-scrolled .site-nav {
@@ -3166,22 +3212,31 @@ dialog.cart-drawer .dialog-body {
   /* Hero Mobile with Protective Scrim */
   .hero {
     min-height: auto;
-    padding-top: calc(var(--header-h) + 20px);
-    padding-bottom: 24px;
+    padding-top: calc(var(--header-h) + 14px);
+    padding-bottom: 18px;
+  }
+
+  .hero-inner {
+    gap: 16px;
   }
 
   .hero-top-grid {
     position: relative;
     grid-template-columns: 1fr;
-    gap: 20px;
+    gap: 16px;
+  }
+
+  .hero-meta-sep,
+  .hero-meta-phone {
+    display: none;
   }
 
   .hero-visual {
     position: absolute;
-    right: -68px;
-    top: -12px;
-    width: 244px;
-    opacity: 0.78;
+    right: -78px;
+    top: -6px;
+    width: 210px;
+    opacity: 0.55;
     pointer-events: none;
     z-index: 0;
   }
@@ -3203,15 +3258,17 @@ dialog.cart-drawer .dialog-body {
   .hero-copy {
     position: relative;
     z-index: 2;
-    gap: 14px;
+    gap: 12px;
   }
 
   .hero-display {
-    font-size: 2.125rem;
+    font-size: clamp(1.85rem, 7.6vw, 2.125rem);
+    line-height: 1.06;
   }
 
   .hero-actions {
     width: 100%;
+    gap: 8px;
   }
 
   .hero-actions .btn {
@@ -3219,7 +3276,7 @@ dialog.cart-drawer .dialog-body {
   }
 
   .hero-selector {
-    padding: 14px;
+    padding: 12px;
   }
 
   .hero-selector-hint {
@@ -3228,16 +3285,27 @@ dialog.cart-drawer .dialog-body {
 
   .hero-sel-grid--size {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
+    gap: 6px;
+  }
+
+  #hero-panel-size .custom-select-trigger {
+    padding: 0 7px 0 9px;
+    gap: 4px;
+    font-size: 0.8125rem;
+  }
+
+  #hero-panel-size .custom-select-chevron {
+    width: 13px;
+    height: 13px;
   }
 
   .hero-sel-grid--car {
     grid-template-columns: 1fr;
   }
 
-  /* Promo Strip Mobile */
+  /* Promo Strip Mobile (Compact 2-Col Metric Rows) */
   .promo-strip {
-    padding-block: 20px;
+    padding-block: 12px;
   }
 
   .promo-grid {
@@ -3245,8 +3313,12 @@ dialog.cart-drawer .dialog-body {
   }
 
   .promo-item {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    align-items: baseline;
+    gap: 2px 10px;
     padding-inline: 0;
-    padding-block: 14px;
+    padding-block: 10px;
   }
 
   .promo-item:first-child {
@@ -3262,11 +3334,40 @@ dialog.cart-drawer .dialog-body {
     border-top: 1px solid var(--line);
   }
 
-  /* Catalog Mobile: Balanced Full-Width Rows + Secondary Filters Behind «Фильтры» */
+  .promo-value {
+    grid-row: 1 / 3;
+    font-size: 1.25rem;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+
+  .promo-text {
+    font-size: 0.875rem;
+  }
+
+  .promo-item .text-btn {
+    justify-self: start;
+    font-size: 0.8125rem;
+  }
+
+  /* Catalog Mobile: 1-Row Category Tabs + Balanced Controls + Secondary Filters Behind «Фильтры» */
+  .underline-tabs {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+    overflow-x: visible;
+  }
+
+  .underline-tabs .cat-tab {
+    font-size: 0.8125rem;
+    padding: 10px 0;
+    white-space: nowrap;
+  }
+
   .catalog-top-right {
     width: 100%;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: 0.82fr 1.18fr;
     gap: 8px;
   }
 
@@ -3292,13 +3393,19 @@ dialog.cart-drawer .dialog-body {
   .car-picker-menu {
     left: 0;
     right: auto;
-    width: min(320px, calc(100vw - 36px));
+    width: min(320px, calc(100vw - 32px));
   }
 
   .sort-field {
     width: 100%;
     min-width: 0;
     order: 2;
+  }
+
+  .sort-field .custom-select-trigger {
+    padding: 0 8px 0 10px;
+    gap: 4px;
+    font-size: 0.8125rem;
   }
 
   .price-mode-toggle {
@@ -3360,6 +3467,7 @@ dialog.cart-drawer .dialog-body {
 
   .product-add-btn {
     width: 100%;
+    height: 40px;
   }
 
   .brands-grid {
@@ -3367,7 +3475,7 @@ dialog.cart-drawer .dialog-body {
     gap: 10px;
   }
 
-  /* Find Us Mobile: Preserve native 1600/720 aspect so pins lock to landmarks + docked caption below */
+  /* Find Us Mobile: Preserve native 1600/720 aspect so pins lock to landmarks + 44x44 hit target + docked caption */
   .facade-stage {
     margin-bottom: 10px;
   }
@@ -3377,10 +3485,18 @@ dialog.cart-drawer .dialog-body {
   }
 
   .facade-pin {
+    position: relative;
     width: 28px;
     height: 28px;
     font-size: 0.75rem;
     border-width: 2px;
+  }
+
+  .facade-pin::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
+    border-radius: 50%;
   }
 
   .facade-tooltip {
@@ -3408,6 +3524,10 @@ dialog.cart-drawer .dialog-body {
     color: var(--ink);
   }
 
+  .find-step-media {
+    aspect-ratio: 16 / 10;
+  }
+
   .find-steps-grid,
   .info-grid-3,
   .reviews-grid,
@@ -3428,7 +3548,41 @@ dialog.cart-drawer .dialog-body {
 
   .calc-group .seg-btn {
     flex: 1 0 auto;
+    height: 38px;
+    padding: 0 6px;
+    font-size: 0.8125rem;
+  }
+
+  .booking-pane {
+    padding: 18px 16px;
+  }
+
+  .slot-btn {
+    height: 42px;
+  }
+
+  .contacts-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .contacts-actions .btn {
+    width: 100%;
     padding: 0 10px;
+    font-size: 0.875rem;
+  }
+
+  .footer-inner {
+    gap: 14px;
+  }
+
+  .footer-nav {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px 6px;
+    font-size: 0.78rem;
   }
 
   .custom-dark-map,
@@ -3439,24 +3593,50 @@ dialog.cart-drawer .dialog-body {
 }
 
 @media (max-width: 480px) {
-  .quickview-pricing,
-  .quickview-actions {
-    grid-template-columns: 1fr;
+  .products-grid {
+    gap: 20px 10px;
   }
 
-  .underline-tabs {
-    gap: 14px;
-    overflow-x: auto;
-    max-width: 100%;
-    scrollbar-width: none;
+  .product-visual {
+    padding: 10px;
   }
 
-  .underline-tabs .cat-tab {
+  .product-cues {
+    gap: 4px 6px;
+    font-size: 0.6875rem;
+  }
+
+  .product-promo-cue {
+    font-size: 0.6875rem;
+    padding: 2px 6px;
+  }
+
+  .product-title {
+    font-size: 0.875rem;
+    line-height: 1.25;
+  }
+
+  .product-specs {
+    font-size: 0.75rem;
+  }
+
+  .product-price {
+    font-size: 1rem;
+  }
+
+  .product-add-btn {
+    height: 40px;
     font-size: 0.8125rem;
   }
 
-  .underline-tabs::-webkit-scrollbar {
-    display: none;
+  .calc-group .seg-btn {
+    padding: 0 4px;
+    font-size: 0.75rem;
+  }
+
+  .quickview-pricing,
+  .quickview-actions {
+    grid-template-columns: 1fr;
   }
 
   .contact-row {
@@ -3468,6 +3648,17 @@ dialog.cart-drawer .dialog-body {
   .confirm-ticket-actions {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  dialog.cart-drawer {
+    border-left: 0;
+  }
+}
+
+@media (max-width: 380px) {
+  .footer-nav {
+    font-size: 0.75rem;
+    gap: 6px 4px;
   }
 }
 

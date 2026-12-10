@@ -966,8 +966,12 @@
         });
 
         if (labelEl) {
+          labelEl.addEventListener("pointerdown", (evt) => {
+            evt.stopPropagation();
+          });
           labelEl.addEventListener("click", (evt) => {
             evt.preventDefault();
+            evt.stopPropagation();
             if (selectEl.disabled) return;
             trigger.focus();
             if (wrapper.classList.contains("is-open")) {
@@ -1041,6 +1045,12 @@
       });
 
       document.addEventListener("pointerdown", (evt) => {
+        if (!evt.target.closest(".custom-select")) {
+          closeAllCustomSelects(null);
+        }
+      });
+
+      document.addEventListener("click", (evt) => {
         if (!evt.target.closest(".custom-select")) {
           closeAllCustomSelects(null);
         }
@@ -2478,7 +2488,178 @@
     }
 
     /* ------------------------------------------------------------------------
-       10. Cart Drawer + Promos + B2B Checkout
+       10. Phone Input Mask (Digits-Only Russian +7 (XXX) XXX-XX-XX, 11 Digits)
+       ------------------------------------------------------------------------ */
+
+    function normalizeRussianPhoneDigits(raw) {
+      let digits = String(raw || "").replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits[0] === "8") {
+        digits = "7" + digits.slice(1);
+      } else if (digits[0] !== "7") {
+        digits = "7" + digits;
+      }
+      return digits.slice(0, 11);
+    }
+
+    function formatRussianPhone(digits) {
+      if (!digits) return "";
+      const clean = normalizeRussianPhoneDigits(digits);
+      if (!clean) return "";
+      let out = "+7";
+      if (clean.length > 1) out += " (" + clean.slice(1, 4);
+      if (clean.length > 4) out += ") " + clean.slice(4, 7);
+      if (clean.length > 7) out += "-" + clean.slice(7, 9);
+      if (clean.length > 9) out += "-" + clean.slice(9, 11);
+      return out;
+    }
+
+    function caretIndexAfterNDigits(formatted, digitCount) {
+      if (digitCount <= 0) return 0;
+      let seen = 0;
+      for (let i = 0; i < formatted.length; i += 1) {
+        if (/\d/.test(formatted[i])) {
+          seen += 1;
+          if (seen === digitCount) return i + 1;
+        }
+      }
+      return formatted.length;
+    }
+
+    function setPhoneFieldError(inputEl, message) {
+      if (!inputEl) return;
+      const errId = inputEl.getAttribute("aria-describedby");
+      const errEl = errId ? document.getElementById(errId) : null;
+      const hasError = Boolean(message);
+      inputEl.classList.toggle("is-invalid", hasError);
+      inputEl.setAttribute("aria-invalid", hasError ? "true" : "false");
+      if (typeof inputEl.setCustomValidity === "function") {
+        inputEl.setCustomValidity(message || "");
+      }
+      if (errEl) {
+        errEl.textContent = message || "";
+        errEl.hidden = !hasError;
+      }
+    }
+
+    function validatePhoneField(inputEl) {
+      if (!inputEl) return true;
+      const digits = normalizeRussianPhoneDigits(inputEl.value);
+      if (digits.length < 11) {
+        const msg =
+          digits.length === 0
+            ? "Введите номер телефона (11 цифр)"
+            : "Введите полный номер из 11 цифр, например +7 (913) 000-00-00";
+        setPhoneFieldError(inputEl, msg);
+        return false;
+      }
+      setPhoneFieldError(inputEl, "");
+      return true;
+    }
+
+    function setupPhoneInputs() {
+      const telInputs = Array.from(document.querySelectorAll('input[type="tel"]'));
+      telInputs.forEach((inputEl) => {
+        inputEl.setAttribute("inputmode", "numeric");
+        inputEl.setAttribute("autocomplete", "tel");
+        inputEl.setAttribute("maxlength", "18");
+
+        inputEl.addEventListener("keydown", (evt) => {
+          if (evt.ctrlKey || evt.metaKey || evt.altKey) return;
+
+          if (evt.key === "Backspace") {
+            const start = inputEl.selectionStart;
+            const end = inputEl.selectionEnd;
+            if (start != null && start === end && start > 0) {
+              const val = inputEl.value;
+              if (/\D/.test(val[start - 1])) {
+                evt.preventDefault();
+                const digitsBefore = val.slice(0, start).replace(/\D/g, "").length;
+                const allDigits = val.replace(/\D/g, "");
+                if (digitsBefore <= 1) {
+                  inputEl.value = "";
+                  setPhoneFieldError(inputEl, "");
+                  return;
+                }
+                const nextRawDigits =
+                  allDigits.slice(0, digitsBefore - 1) + allDigits.slice(digitsBefore);
+                const formatted = formatRussianPhone(nextRawDigits);
+                inputEl.value = formatted;
+                const nextCaret = caretIndexAfterNDigits(formatted, digitsBefore - 1);
+                inputEl.setSelectionRange(nextCaret, nextCaret);
+                setPhoneFieldError(inputEl, "");
+              }
+            }
+            return;
+          }
+
+          if (evt.key.length === 1 && !/^\d$/.test(evt.key)) {
+            evt.preventDefault();
+          }
+        });
+
+        inputEl.addEventListener("beforeinput", (evt) => {
+          if (
+            (evt.inputType === "insertText" || evt.inputType === "insertCompositionText") &&
+            typeof evt.data === "string" &&
+            evt.data.length > 0 &&
+            !/\d/.test(evt.data)
+          ) {
+            evt.preventDefault();
+          }
+        });
+
+        inputEl.addEventListener("paste", (evt) => {
+          const clip = evt.clipboardData ? evt.clipboardData.getData("text") : "";
+          evt.preventDefault();
+          const pastedDigits = String(clip || "").replace(/\D/g, "");
+          if (!pastedDigits) return;
+
+          let formatted = "";
+          if (pastedDigits.length >= 10) {
+            formatted = formatRussianPhone(pastedDigits);
+          } else {
+            const start = inputEl.selectionStart != null ? inputEl.selectionStart : inputEl.value.length;
+            const end = inputEl.selectionEnd != null ? inputEl.selectionEnd : inputEl.value.length;
+            const merged = inputEl.value.slice(0, start) + pastedDigits + inputEl.value.slice(end);
+            formatted = formatRussianPhone(merged);
+          }
+          inputEl.value = formatted;
+          inputEl.setSelectionRange(formatted.length, formatted.length);
+          setPhoneFieldError(inputEl, "");
+        });
+
+        inputEl.addEventListener("input", (evt) => {
+          const raw = inputEl.value;
+          const isBackwardDelete = evt && evt.inputType === "deleteContentBackward";
+          const rawDigits = raw.replace(/\D/g, "");
+
+          if (!rawDigits || (isBackwardDelete && rawDigits === "7" && raw.indexOf("(") !== -1)) {
+            inputEl.value = "";
+            setPhoneFieldError(inputEl, "");
+            return;
+          }
+
+          const start = inputEl.selectionStart != null ? inputEl.selectionStart : raw.length;
+          const wasAtEnd = start >= raw.length;
+          const digitsBeforeCaret = raw.slice(0, start).replace(/\D/g, "").length;
+          const normalized = normalizeRussianPhoneDigits(rawDigits);
+          const formatted = formatRussianPhone(normalized);
+          inputEl.value = formatted;
+
+          if (wasAtEnd) {
+            inputEl.setSelectionRange(formatted.length, formatted.length);
+          } else {
+            const nextCaret = caretIndexAfterNDigits(formatted, Math.min(digitsBeforeCaret, normalized.length));
+            inputEl.setSelectionRange(nextCaret, nextCaret);
+          }
+          setPhoneFieldError(inputEl, "");
+        });
+      });
+    }
+
+    /* ------------------------------------------------------------------------
+       10b. Cart Drawer + Promos + B2B Checkout
        ------------------------------------------------------------------------ */
 
     function getCartStats() {
@@ -2735,7 +2916,13 @@
           const company = dom.cartCompany ? dom.cartCompany.value.trim() : "";
           const inn = dom.cartInn ? dom.cartInn.value.trim() : "";
 
-          if (!customerName || !customerPhone) {
+          if (!customerName) {
+            if (dom.cartCustomerName) dom.cartCustomerName.focus();
+            if (dom.cartCheckoutForm.reportValidity) dom.cartCheckoutForm.reportValidity();
+            return;
+          }
+          if (!validatePhoneField(dom.cartCustomerPhone)) {
+            if (dom.cartCustomerPhone) dom.cartCustomerPhone.focus();
             if (dom.cartCheckoutForm.reportValidity) dom.cartCheckoutForm.reportValidity();
             return;
           }
@@ -2792,6 +2979,7 @@
           state.cart = [];
           saveCartToStorage();
           dom.cartCheckoutForm.reset();
+          setPhoneFieldError(dom.cartCustomerPhone, "");
           setCartCustomerType("b2c");
           renderCartUI(true);
           renderCatalog(false);
@@ -2935,7 +3123,14 @@
           const phoneVal = dom.bookingPhone ? dom.bookingPhone.value.trim() : "";
           const carVal = dom.bookingCar ? dom.bookingCar.value.trim() : "";
 
-          if (!nameVal || !phoneVal) {
+          if (!nameVal) {
+            if (dom.bookingName) dom.bookingName.focus();
+            if (dom.bookingForm.reportValidity) dom.bookingForm.reportValidity();
+            return;
+          }
+
+          if (!validatePhoneField(dom.bookingPhone)) {
+            if (dom.bookingPhone) dom.bookingPhone.focus();
             if (dom.bookingForm.reportValidity) dom.bookingForm.reportValidity();
             return;
           }
@@ -2993,6 +3188,7 @@
 
           openDialogAnimated(dom.confirmDialog);
           dom.bookingForm.reset();
+          setPhoneFieldError(dom.bookingPhone, "");
           if (dom.bookingDay) syncCustomSelect(dom.bookingDay);
         });
       }
@@ -3298,6 +3494,7 @@
     setupTomskMap();
 
     bindToastStack();
+    setupPhoneInputs();
     bindAuditAndJumpControls();
     bindCatalogControls();
     bindCartControls();
